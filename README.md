@@ -10,17 +10,37 @@ Express API for Landlord Dashboard, written in TypeScript and run on AWS Lambda 
 ## Security built in
 
 - Every data query is scoped to the signed-in user's landlords (`src/scope.ts`).
-- Request bodies and queries are validated with the shared Zod schemas; Mongoose runs with `sanitizeFilter` and strict schemas.
+- Request bodies and queries are validated with the shared Zod schemas; Mongoose runs with strict schemas and strict queries.
 - Helmet headers, strict CORS, rate limiting, 100 KB body limit, no stack traces in responses.
 
 ## Run locally
 
+You need Node 22 and pnpm (`corepack enable`), plus a GitHub token with `read:packages`
+to install the private `@croonster/*` packages.
+
 ```sh
-cp .env.example .env      # point MONGODB_URI at a local MongoDB or an Atlas dev cluster
-export NODE_AUTH_TOKEN=... # GitHub token with read:packages, to install @croonster packages
+export NODE_AUTH_TOKEN=ghp_...   # classic token with read:packages
 pnpm install
+```
+
+**Quickest (no database to install):** in-memory MongoDB with sample data, lost when you stop it.
+
+```sh
+pnpm dev:local
+```
+
+**Data that persists:** MongoDB in Docker.
+
+```sh
+docker compose up -d
+cp .env.example .env
+pnpm seed      # optional sample data
 pnpm dev
 ```
+
+Both run with `AUTH_MODE=local`: the API accepts the token `local-dev` as a sample user, so no AWS
+account is needed. Try it: `curl -H "Authorization: Bearer local-dev" localhost:3000/me`.
+Local mode refuses to start when `NODE_ENV=production`.
 
 ## Endpoints
 

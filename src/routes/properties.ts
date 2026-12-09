@@ -22,6 +22,7 @@ export const propertiesRouter = Router()
     res.status(201).json({ id: created.id, ...input });
   })
   .get("/properties/:id", async (req, res) => {
+    if (!/^[a-f0-9]{24}$/.test(req.params.id)) throw new HttpError(404, "Not found");
     const ids = await landlordIdsFor(req);
     const p = await Property.findOne({ _id: req.params.id, "owners.landlordId": { $in: ids } }).lean();
     if (!p) throw new HttpError(404, "Not found");

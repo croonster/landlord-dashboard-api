@@ -41,3 +41,15 @@ export const cognitoVerifier = async (userPoolId: string, clientIds: string[]): 
     return { userId: payload.sub, email: typeof payload.username === "string" ? payload.username : undefined };
   };
 };
+
+/** Local development only: the token "local-dev" signs in as the seeded local user. */
+export const LOCAL_DEV_TOKEN = "local-dev";
+export const LOCAL_DEV_USER: AuthContext = { userId: "local-dev-user", email: "dev@localhost" };
+
+export const localVerifier: TokenVerifier = async (token) => {
+  if (token !== LOCAL_DEV_TOKEN) throw new Error("Unknown local token");
+  return LOCAL_DEV_USER;
+};
+
+export const verifierFor = async (config: { AUTH_MODE: string; COGNITO_USER_POOL_ID: string; COGNITO_CLIENT_IDS: string[] }) =>
+  config.AUTH_MODE === "local" ? localVerifier : cognitoVerifier(config.COGNITO_USER_POOL_ID, config.COGNITO_CLIENT_IDS);

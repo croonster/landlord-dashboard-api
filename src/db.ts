@@ -1,9 +1,10 @@
 import mongoose from "mongoose";
 import type { Config } from "./config.js";
 
+// Unknown fields in filters are dropped. Query-operator injection ($gt, $where...) is prevented
+// because every user value reaches a query only after Zod has validated it as a plain string or number.
+// (Mongoose's global sanitizeFilter is not used: it would also neutralise our own $in filters.)
 mongoose.set("strictQuery", true);
-// Refuse query operators ($gt, $where...) smuggled in through user input.
-mongoose.set("sanitizeFilter", true);
 
 let connecting: Promise<typeof mongoose> | null = null;
 
